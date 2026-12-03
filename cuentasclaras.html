@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';">
+    <meta name="description" content="Cuentas Claras - Control de gastos e ingresos fácil de usar con dictado por voz y protección por PIN.">
+    <title>Cuentas Claras | Tus Finanzas Fáciles y Seguras</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Atkinson Hyperlegible & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Atkinson Hyperlegible', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .bottom-nav-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { transform: scale(1.03); box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        .mic-recording {
+            animation: pulse-ring 1.5s infinite;
+            background-color: #dc2626 !important;
+        }
+
+        .custom-checkbox {
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            accent-color: #059669;
+            border-radius: 6px;
+        }
+
+        .tab-btn {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- ==========================================
+         1. PANTALLA DE BLOQUEO POR PIN
+         ========================================== -->
+    <div id="pin-lock-screen" class="fixed inset-0 bg-slate-950 text-white z-[60] hidden flex-col items-center justify-center p-6 select-none">
+        <div class="max-w-sm w-full text-center space-y-6">
+            <div class="w-20 h-20 bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400 rounded-3xl flex items-center justify-center mx-auto shadow-lg">
+                <i data-lucide="lock" class="w-10 h-10"></i>
+            </div>
+            <div>
+                <h2 id="pin-screen-title" class="text-3xl font-extrabold tracking-tight">Cuentas Protegidas</h2>
+                <p id="pin-screen-subtitle" class="text-slate-300 text-lg mt-2">Ingresa tu PIN de 4 números para ver tus saldos</p>
+            </div>
+
+            <div class="flex justify-center gap-4 my-4" id="pin-dots">
+                <div class="w-5 h-5 rounded-full border-2 border-slate-500 bg-transparent transition-all"></div>
+                <div class="w-5 h-5 rounded-full border-2 border-slate-500 bg-transparent transition-all"></div>
+                <div class="w-5 h-5 rounded-full border-2 border-slate-500 bg-transparent transition-all"></div>
+                <div class="w-5 h-5 rounded-full border-2 border-slate-500 bg-transparent transition-all"></div>
+            </div>
+
+            <p id="pin-error-msg" class="text-red-400 font-bold text-base min-h-[24px]"></p>
+
+            <div class="grid grid-cols-3 gap-3 max-w-xs mx-auto">
+                <button type="button" onclick="handlePinKey('1')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">1</button>
+                <button type="button" onclick="handlePinKey('2')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">2</button>
+                <button type="button" onclick="handlePinKey('3')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">3</button>
+                <button type="button" onclick="handlePinKey('4')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">4</button>
+                <button type="button" onclick="handlePinKey('5')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">5</button>
+                <button type="button" onclick="handlePinKey('6')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">6</button>
+                <button type="button" onclick="handlePinKey('7')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">7</button>
+                <button type="button" onclick="handlePinKey('8')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">8</button>
+                <button type="button" onclick="handlePinKey('9')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">9</button>
+                <button type="button" id="pin-cancel-setup-btn" onclick="cancelPinSetup()" class="h-16 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-400 text-base font-bold border border-slate-800 hidden">Cancelar</button>
+                <div id="pin-spacer" class="h-16"></div>
+                <button type="button" onclick="handlePinKey('0')" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-3xl font-extrabold border border-slate-700">0</button>
+                <button type="button" onclick="handlePinBackspace()" aria-label="Borrar dígito" class="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-300 flex items-center justify-center border border-slate-700">
+                    <i data-lucide="delete" class="w-8 h-8"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         2. NOTIFICACIÓN FLOTANTE (TOAST)
+         ========================================== -->
+    <div id="toast-container" class="fixed bottom-24 lg:bottom-8 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div id="toast-box" class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl border-2 border-slate-700 flex items-center gap-4">
+            <i id="toast-icon" data-lucide="check-circle" class="w-8 h-8 text-emerald-400 shrink-0"></i>
+            <p id="toast-message" class="text-lg font-bold leading-snug">Movimiento guardado</p>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         3. MODAL DE CONFIRMACIÓN SEGURA
+         ========================================== -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-slate-200 space-y-5">
+            <div class="flex items-center gap-3 text-amber-600">
+                <i data-lucide="alert-triangle" class="w-9 h-9 shrink-0"></i>
+                <h3 id="modal-title" class="text-2xl font-extrabold text-slate-900">¿Estás seguro?</h3>
+            </div>
+            <p id="modal-desc" class="text-lg text-slate-700 leading-relaxed">Esta acción no se puede deshacer.</p>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button type="button" id="modal-cancel" class="min-h-[56px] py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-lg">
+                    Cancelar
+                </button>
+                <button type="button" id="modal-confirm" class="min-h-[56px] py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-lg shadow">
+                    Sí, confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         4. MODAL DE CONFIGURACIÓN, PAÍS/MONEDA Y SEGURIDAD
+         ========================================== -->
+    <div id="security-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-2 border-slate-200 my-8 space-y-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-100 text-blue-800 p-2.5 rounded-2xl">
+                        <i data-lucide="settings" class="w-7 h-7"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Configuración y Seguridad</h2>
+                </div>
+                <button type="button" onclick="closeSecurityModal()" class="p-3 bg-slate-100 hover:bg-slate-200 rounded-2xl text-slate-700" aria-label="Cerrar">
+                    <i data-lucide="x" class="w-7 h-7"></i>
+                </button>
+            </div>
+
+            <!-- Selector Global de Moneda por País -->
+            <div class="space-y-3 bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="globe" class="w-6 h-6 text-blue-700"></i>
+                        <span>País y Moneda</span>
+                    </h3>
+                    <span id="current-currency-badge" class="px-3 py-1 rounded-xl bg-blue-100 text-blue-900 font-extrabold text-sm">MXN ($)</span>
+                </div>
+                
+                <!-- 1er espacio: Escribir el país -->
+                <div>
+                    <label for="currency-search-input" class="block text-sm font-extrabold text-slate-700 mb-1">1. Escribe tu país:</label>
+                    <div class="relative">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="currency-search-input" oninput="filterCurrencyOptions(this.value)" placeholder="Ej. México, Costa Rica, España, Colombia, EE.UU..."
+                            class="w-full min-h-[48px] pl-10 pr-4 py-2.5 text-base font-bold bg-white border-2 border-slate-300 rounded-xl focus:border-blue-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- 2do espacio: Moneda correspondiente -->
+                <div>
+                    <label for="settings-currency-selector" class="block text-sm font-extrabold text-slate-700 mb-1">2. Moneda correspondiente:</label>
+                    <select id="settings-currency-selector" onchange="changeCurrency(this.value)" class="w-full min-h-[54px] px-4 py-3 text-lg font-extrabold bg-white border-2 border-slate-300 rounded-xl focus:border-blue-600 focus:outline-none cursor-pointer">
+                        <!-- Opciones generadas dinámicamente -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Aviso claro de Privacidad Local -->
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
+                <i data-lucide="lock" class="w-6 h-6 text-emerald-700 shrink-0 mt-1"></i>
+                <p class="text-base font-bold text-emerald-950 leading-snug">
+                    Privacidad garantizada: Tus datos no salen de este dispositivo hasta que actives la nube. Todo se guarda localmente.
+                </p>
+            </div>
+
+            <!-- Configuración de PIN -->
+            <div class="space-y-3">
+                <h3 class="text-xl font-extrabold text-slate-900">Bloqueo con PIN de 4 números</h3>
+                <p class="text-base text-slate-600">Protege tus saldos si alguien más toma tu teléfono o computadora.</p>
+                <div id="pin-status-actions" class="flex flex-col sm:flex-row gap-3 pt-1"></div>
+            </div>
+
+            <!-- Respaldo y Control de Datos -->
+            <div class="space-y-3 pt-4 border-t-2 border-slate-100">
+                <h3 class="text-xl font-extrabold text-slate-900">Tus Datos y Respaldos</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" onclick="exportEncryptedJSON()" class="min-h-[56px] py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base flex items-center justify-center gap-2 shadow">
+                        <i data-lucide="download" class="w-5 h-5 text-emerald-400"></i>
+                        <span>Respaldo JSON</span>
+                    </button>
+                    <label class="min-h-[56px] py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-base flex items-center justify-center gap-2 cursor-pointer border-2 border-slate-300">
+                        <i data-lucide="upload" class="w-5 h-5 text-blue-700"></i>
+                        <span>Restaurar JSON</span>
+                        <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSONBackup(event)">
+                    </label>
+                </div>
+
+                <button type="button" onclick="closeSecurityModal(); confirmDoubleClearAllData();" class="w-full min-h-[56px] mt-3 py-3.5 px-4 rounded-2xl bg-red-50 hover:bg-red-100 text-red-800 border-2 border-red-200 font-extrabold text-base flex items-center justify-center gap-2 transition">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    <span>Borrar Todos los Datos (Doble Confirmación)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         5. MODAL DE REGISTRO MANUAL RÁPIDO
+         ========================================== -->
+    <div id="manual-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-2 border-slate-200 my-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="manual-modal-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Registrar Movimiento</h2>
+                <button type="button" onclick="closeManualModal()" class="p-3 bg-slate-100 hover:bg-slate-200 rounded-2xl text-slate-700" aria-label="Cerrar">
+                    <i data-lucide="x" class="w-7 h-7"></i>
+                </button>
+            </div>
+
+            <form id="manual-form" class="space-y-5">
+                <input type="hidden" id="entry-type" value="expense">
+
+                <div class="grid grid-cols-2 gap-3 p-1.5 bg-slate-100 rounded-2xl">
+                    <button type="button" id="btn-type-expense" onclick="setFormType('expense')" class="min-h-[56px] py-3.5 px-4 rounded-xl font-extrabold text-lg flex items-center justify-center gap-2 bg-red-600 text-white shadow">
+                        <i data-lucide="arrow-down-circle" class="w-6 h-6"></i> Dinero que sale
+                    </button>
+                    <button type="button" id="btn-type-income" onclick="setFormType('income')" class="min-h-[56px] py-3.5 px-4 rounded-xl font-extrabold text-lg flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-200">
+                        <i data-lucide="arrow-up-circle" class="w-6 h-6"></i> Dinero que entra
+                    </button>
+                </div>
+
+                <div>
+                    <label for="entry-amount" class="block text-lg font-bold text-slate-800 mb-2">¿Cuánto dinero fue?</label>
+                    <div class="relative">
+                        <span id="form-currency-symbol" class="absolute left-5 top-1/2 -translate-y-1/2 text-2xl font-extrabold text-slate-500">$</span>
+                        <input type="number" id="entry-amount" step="0.01" min="0.01" max="999999999" required placeholder="0.00"
+                            class="w-full pl-14 pr-5 py-4 text-2xl sm:text-3xl font-extrabold bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="entry-desc" class="block text-lg font-bold text-slate-800 mb-2">¿En qué se usó o de dónde viene?</label>
+                    <input type="text" id="entry-desc" maxlength="120" required placeholder="Ej. Compras del súper, Recibo de luz, Pensión..."
+                        class="w-full px-5 py-4 text-xl bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="entry-category" class="block text-lg font-bold text-slate-800 mb-2">Categoría</label>
+                        <select id="entry-category" class="w-full px-4 py-4 text-lg font-bold bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                            <option value="Alimentación">Alimentación</option>
+                            <option value="Salud">Salud</option>
+                            <option value="Servicios">Servicios</option>
+                            <option value="Vivienda">Vivienda</option>
+                            <option value="Pensión/Ingresos">Pensión / Ingresos</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="entry-date" class="block text-lg font-bold text-slate-800 mb-2">Fecha</label>
+                        <input type="date" id="entry-date" required
+                            class="w-full px-4 py-4 text-lg font-bold bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full min-h-[60px] py-5 px-6 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xl shadow-xl transition flex items-center justify-center gap-3 mt-4">
+                    <i data-lucide="save" class="w-7 h-7"></i> Guardar Movimiento
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         6. BARRA LATERAL ESCRITORIO (>1024px)
+         ========================================== -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-80 lg:fixed lg:inset-y-0 bg-slate-900 text-white border-r border-slate-800 z-30 justify-between p-6">
+        <div class="space-y-8">
+            <div class="flex items-center gap-3.5">
+                <div class="bg-emerald-500 text-slate-950 p-3 rounded-2xl shadow-inner">
+                    <i data-lucide="wallet" class="w-8 h-8 stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight leading-none">Cuentas Claras</h1>
+                    <p class="text-slate-400 text-sm font-medium mt-1">Panel de Control PC</p>
+                </div>
+            </div>
+
+            <nav class="space-y-3" aria-label="Navegación de escritorio">
+                <button id="desk-nav-all" onclick="switchDesktopMode('split')" class="w-full min-h-[56px] px-4 py-3.5 rounded-2xl font-extrabold text-lg flex items-center gap-3 bg-blue-700 text-white shadow-md transition">
+                    <i data-lucide="columns" class="w-6 h-6"></i>
+                    <span>Vista Completa (PC)</span>
+                </button>
+                <button id="desk-nav-summary" onclick="switchDesktopMode('summary')" class="w-full min-h-[56px] px-4 py-3.5 rounded-2xl font-extrabold text-lg flex items-center gap-3 text-slate-300 hover:bg-slate-800 transition">
+                    <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+                    <span>Solo Resumen</span>
+                </button>
+                <button id="desk-nav-table" onclick="switchDesktopMode('table')" class="w-full min-h-[56px] px-4 py-3.5 rounded-2xl font-extrabold text-lg flex items-center gap-3 text-slate-300 hover:bg-slate-800 transition">
+                    <i data-lucide="table-2" class="w-6 h-6"></i>
+                    <span>Solo Tabla Cruzada</span>
+                </button>
+            </nav>
+
+            <div class="bg-slate-800/70 rounded-2xl p-4 border border-slate-700/80 space-y-2.5">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Atajos Rápidos (Teclado)</p>
+                <div class="flex justify-between text-sm text-slate-300">
+                    <span>Dictar por voz</span>
+                    <kbd class="px-2 py-0.5 bg-slate-700 rounded text-xs font-bold text-white">Alt + V</kbd>
+                </div>
+                <div class="flex justify-between text-sm text-slate-300">
+                    <span>Nuevo apunte</span>
+                    <kbd class="px-2 py-0.5 bg-slate-700 rounded text-xs font-bold text-white">Alt + N</kbd>
+                </div>
+                <div class="flex justify-between text-sm text-slate-300">
+                    <span>Bloquear pantalla</span>
+                    <kbd class="px-2 py-0.5 bg-slate-700 rounded text-xs font-bold text-white">Alt + L</kbd>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-3 pt-6 border-t border-slate-800">
+            <button onclick="openSecurityModal()" class="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-between border border-slate-700 transition">
+                <span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-5 h-5 text-emerald-400"></i> País, Moneda y PIN</span>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+            </button>
+
+            <button id="desk-lock-btn" onclick="lockAppNow()" class="hidden w-full min-h-[52px] px-4 py-3 rounded-2xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-extrabold text-base items-center justify-center gap-2 shadow transition">
+                <i data-lucide="lock" class="w-5 h-5"></i>
+                <span>Bloquear Pantalla</span>
+            </button>
+
+            <p class="text-xs text-slate-400 leading-relaxed pt-1">
+                🔒 Tus datos no salen de este dispositivo hasta que actives la nube.
+            </p>
+        </div>
+    </aside>
+
+    <!-- ==========================================
+         7. CONTENEDOR PRINCIPAL
+         ========================================== -->
+    <div class="flex-1 flex flex-col lg:pl-80 min-w-0">
+
+        <!-- Header Superior -->
+        <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 lg:hidden">
+                    <div class="bg-emerald-500 text-slate-950 p-2.5 rounded-2xl shadow-inner">
+                        <i data-lucide="wallet" class="w-7 h-7 stroke-[2.5]"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-extrabold tracking-tight leading-none">Cuentas Claras</h1>
+                        <p class="text-slate-300 text-sm font-medium mt-0.5">Fácil y seguro</p>
+                    </div>
+                </div>
+
+                <div class="hidden lg:block">
+                    <h2 class="text-xl font-extrabold text-slate-100">Resumen General y Control Cruzado</h2>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                    <button id="header-lock-btn" onclick="lockAppNow()" title="Bloquear pantalla con PIN"
+                        class="hidden min-h-[48px] items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-base font-extrabold transition shadow">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                        <span class="hidden sm:inline">Bloquear</span>
+                    </button>
+
+                    <button onclick="openSecurityModal()" title="Configurar País, Moneda, PIN y Respaldos"
+                        class="lg:hidden min-h-[48px] flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-base font-bold transition">
+                        <i data-lucide="settings" class="w-5 h-5 text-emerald-400"></i>
+                        <span class="hidden sm:inline">Configurar</span>
+                    </button>
+
+                    <button id="toggle-tts-btn" onclick="toggleVoiceFeedback()" title="Activar o desactivar respuesta hablada"
+                        class="min-h-[48px] flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-base font-bold transition">
+                        <i id="tts-icon" data-lucide="volume-2" class="w-5 h-5 text-emerald-400"></i>
+                        <span class="hidden md:inline" id="tts-label">Voz: Activada</span>
+                    </button>
+
+                    <button onclick="openSecurityModal()" title="Cambiar país y moneda en Configuración"
+                        class="min-h-[48px] flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl px-3.5 py-2 text-white font-extrabold text-base sm:text-lg transition">
+                        <i data-lucide="globe" class="w-5 h-5 text-blue-400"></i>
+                        <span id="header-currency-label">MXN ($)</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Modal de Préstamos -->
+        <div id="loan-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-2 border-slate-200 my-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Anotar Préstamo</h2>
+                    <button type="button" onclick="closeLoanModal()" class="p-3 bg-slate-100 hover:bg-slate-200 rounded-2xl text-slate-700" aria-label="Cerrar">
+                        <i data-lucide="x" class="w-7 h-7"></i>
+                    </button>
+                </div>
+
+                <form id="loan-form" class="space-y-5">
+                    <input type="hidden" id="loan-type" value="lent">
+
+                    <div class="grid grid-cols-2 gap-3 p-1.5 bg-slate-100 rounded-2xl">
+                        <button type="button" id="btn-loan-lent" onclick="setLoanFormType('lent')" class="min-h-[56px] py-3.5 px-3 rounded-xl font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 bg-blue-700 text-white shadow">
+                            <i data-lucide="hand-coins" class="w-6 h-6 shrink-0"></i> Yo presté
+                        </button>
+                        <button type="button" id="btn-loan-borrowed" onclick="setLoanFormType('borrowed')" class="min-h-[56px] py-3.5 px-3 rounded-xl font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-200">
+                            <i data-lucide="handshake" class="w-6 h-6 shrink-0"></i> Me prestaron
+                        </button>
+                    </div>
+
+                    <div>
+                        <label for="loan-person" class="block text-lg font-bold text-slate-800 mb-2">¿A quién o quién te prestó?</label>
+                        <input type="text" id="loan-person" maxlength="80" required placeholder="Ej. Carlos, Doña Rosa, Mi hijo..."
+                            class="w-full px-5 py-4 text-xl bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label for="loan-amount" class="block text-lg font-bold text-slate-800 mb-2">¿Cuánto dinero es?</label>
+                        <div class="relative">
+                            <span id="loan-currency-symbol" class="absolute left-5 top-1/2 -translate-y-1/2 text-2xl font-extrabold text-slate-500">$</span>
+                            <input type="number" id="loan-amount" step="0.01" min="0.01" max="999999999" required placeholder="0.00"
+                                class="w-full pl-14 pr-5 py-4 text-2xl sm:text-3xl font-extrabold bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="loan-note" class="block text-lg font-bold text-slate-800 mb-2">Motivo (opcional)</label>
+                            <input type="text" id="loan-note" maxlength="100" placeholder="Ej. Para medicinas..."
+                                class="w-full px-4 py-4 text-lg bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="loan-date" class="block text-lg font-bold text-slate-800 mb-2">Fecha</label>
+                            <input type="date" id="loan-date" required
+                                class="w-full px-4 py-4 text-lg font-bold bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full min-h-[60px] py-5 px-6 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xl shadow-xl transition flex items-center justify-center gap-3 mt-4">
+                        <i data-lucide="save" class="w-7 h-7"></i> Guardar Préstamo
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Navegación Tablet -->
+        <nav class="hidden md:block lg:hidden bg-white border-b-2 border-slate-200 shadow-sm">
+            <div class="max-w-5xl mx-auto px-4 py-3 grid grid-cols-2 gap-4">
+                <button id="tab-nav-summary" onclick="switchTab('summary')" class="tab-btn min-h-[56px] py-3.5 px-4 rounded-2xl font-extrabold text-xl flex items-center justify-center gap-2.5 bg-blue-700 text-white shadow-md">
+                    <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+                    <span>Resumen Fácil</span>
+                </button>
+                <button id="tab-nav-table" onclick="switchTab('table')" class="tab-btn min-h-[56px] py-3.5 px-4 rounded-2xl font-extrabold text-xl flex items-center justify-center gap-2.5 bg-slate-100 text-slate-800 hover:bg-slate-200">
+                    <i data-lucide="table-2" class="w-6 h-6"></i>
+                    <span>Tabla de Control</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 pb-28 md:pb-10 space-y-8">
+
+            <div class="lg:hidden bg-slate-100 border border-slate-300 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                <p class="text-sm sm:text-base font-bold text-slate-700 flex items-center gap-2">
+                    <i data-lucide="shield" class="w-5 h-5 text-emerald-700 shrink-0"></i>
+                    <span>Tus datos no salen de este dispositivo hasta que actives la nube.</span>
+                </p>
+                <button onclick="openSecurityModal()" class="text-blue-700 font-extrabold text-sm sm:text-base underline shrink-0">Ajustes</button>
+            </div>
+
+            <div id="desktop-split-wrapper" class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+
+                <!-- SECCIÓN 1: RESUMEN FÁCIL Y DICTADO POR VOZ -->
+                <section id="view-summary" class="xl:col-span-5 space-y-6">
+                    
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border-2 border-slate-200 text-center">
+                        <p class="text-xl font-bold text-slate-600 uppercase tracking-wide">Saldo Disponible</p>
+                        <div id="display-balance" class="text-4xl sm:text-5xl font-extrabold text-slate-900 my-3 tracking-tight break-words">
+                            $0.00
+                        </div>
+                        <p id="balance-status-msg" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-base sm:text-lg font-bold bg-emerald-100 text-emerald-900">
+                            <i data-lucide="thumbs-up" class="w-5 h-5"></i> Tus cuentas están en orden
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-4 mt-6 pt-6 border-t-2 border-slate-100">
+                            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+                                <div class="text-left">
+                                    <span class="block text-base font-bold text-emerald-900">Dinero que entra</span>
+                                    <span id="display-income" class="text-2xl font-extrabold text-emerald-700">$0.00</span>
+                                </div>
+                                <div class="bg-emerald-200 p-3 rounded-2xl text-emerald-800 shrink-0">
+                                    <i data-lucide="arrow-up-circle" class="w-8 h-8"></i>
+                                </div>
+                            </div>
+
+                            <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-4 sm:p-5 flex items-center justify-between">
+                                <div class="text-left">
+                                    <span class="block text-base font-bold text-red-900">Dinero que sale</span>
+                                    <span id="display-expense" class="text-2xl font-extrabold text-red-700">$0.00</span>
+                                </div>
+                                <div class="bg-red-200 p-3 rounded-2xl text-red-800 shrink-0">
+                                    <i data-lucide="arrow-down-circle" class="w-8 h-8"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-b from-blue-900 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-xl border-2 border-blue-800">
+                        <div class="text-center">
+                            <h2 class="text-2xl font-extrabold mb-2">Anotar un movimiento nuevo</h2>
+                            <p class="text-blue-200 text-base sm:text-lg mb-5">Presiona el botón rojo y habla normal:<br>
+                                <span class="italic font-bold text-white">"Gasté 350 en el súper"</span>
+                            </p>
+
+                            <button id="voice-btn" onclick="startVoiceRecognition()" class="w-full min-h-[76px] py-5 px-6 rounded-3xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-2xl shadow-2xl border-4 border-red-400/50 flex items-center justify-center gap-4 mx-auto transition transform active:scale-95">
+                                <div class="bg-white/20 p-3 rounded-full shrink-0">
+                                    <i id="voice-icon" data-lucide="mic" class="w-9 h-9"></i>
+                                </div>
+                                <span id="voice-btn-text">Dictar movimiento</span>
+                            </button>
+
+                            <div id="voice-feedback-box" class="hidden mt-4 p-4 rounded-2xl bg-slate-800/90 border border-slate-600 text-lg font-bold text-amber-300">
+                                Escuchando... habla ahora.
+                            </div>
+
+                            <div class="flex items-center gap-3 my-6">
+                                <div class="h-px bg-slate-700 flex-1"></div>
+                                <span class="text-slate-300 font-bold text-sm uppercase">O escribir manual</span>
+                                <div class="h-px bg-slate-700 flex-1"></div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <button onclick="openManualModal('income')" class="min-h-[60px] py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-lg sm:text-xl shadow-lg flex items-center justify-center gap-2.5 transition">
+                                    <i data-lucide="plus-circle" class="w-7 h-7 shrink-0"></i>
+                                    <span>Entrada</span>
+                                </button>
+                                <button onclick="openManualModal('expense')" class="min-h-[60px] py-4 px-5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-lg sm:text-xl shadow-lg flex items-center justify-center gap-2.5 transition">
+                                    <i data-lucide="minus-circle" class="w-7 h-7 text-red-600 shrink-0"></i>
+                                    <span>Salida</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border-2 border-slate-200">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="bg-blue-100 text-blue-800 p-2.5 rounded-xl">
+                                <i data-lucide="pie-chart" class="w-7 h-7"></i>
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-slate-900">¿En qué se va el dinero?</h3>
+                        </div>
+                        <div id="category-bars-container" class="space-y-5"></div>
+                    </div>
+
+                    <!-- Tarjeta de Préstamos: Me deben / Yo debo -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border-2 border-slate-200 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-indigo-100 text-indigo-800 p-2.5 rounded-xl">
+                                    <i data-lucide="hand-coins" class="w-7 h-7"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-extrabold text-slate-900">Préstamos</h3>
+                                    <p class="text-sm font-bold text-slate-500">Lo que presto y me prestan</p>
+                                </div>
+                            </div>
+                            <button onclick="openLoanModal('lent')" class="min-h-[48px] px-4 py-2 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-base flex items-center gap-2 shadow">
+                                <i data-lucide="plus" class="w-5 h-5"></i> Anotar
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4">
+                                <span class="block text-sm font-extrabold text-blue-900 uppercase">Me deben (Presté)</span>
+                                <span id="display-lent-total" class="text-2xl font-extrabold text-blue-700 mt-1 block">$0.00</span>
+                            </div>
+                            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                                <span class="block text-sm font-extrabold text-amber-900 uppercase">Yo debo (Me prestaron)</span>
+                                <span id="display-borrowed-total" class="text-2xl font-extrabold text-amber-700 mt-1 block">$0.00</span>
+                            </div>
+                        </div>
+
+                        <div id="loans-list-container" class="space-y-3"></div>
+                    </div>
+
+                    <div class="xl:hidden bg-white rounded-3xl p-6 sm:p-7 shadow-md border-2 border-slate-200">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-amber-100 text-amber-800 p-2.5 rounded-xl">
+                                    <i data-lucide="clock" class="w-7 h-7"></i>
+                                </div>
+                                <h3 class="text-2xl font-extrabold text-slate-900">Últimos apuntes</h3>
+                            </div>
+                            <button onclick="switchTab('table')" class="min-h-[48px] px-3 text-blue-700 hover:underline font-extrabold text-lg">
+                                Ver todos →
+                            </button>
+                        </div>
+                        <div id="recent-list-container" class="space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN 2: TABLA DE CONTROL CRUZADO -->
+                <section id="view-table" class="hidden lg:block xl:col-span-7 space-y-6">
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border-2 border-slate-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-slate-100">
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tabla de Control Cruzado</h2>
+                                <p class="text-base sm:text-lg text-slate-600 mt-1">Revisa tus apuntes contra tus recibos y marca la casilla verde.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="openManualModal('expense')" class="min-h-[54px] py-3 px-4 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-base flex items-center gap-2 shadow">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                    <span>Nuevo Apunte</span>
+                                </button>
+                                <button onclick="exportToCSV()" class="min-h-[54px] py-3 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base flex items-center gap-2 shadow">
+                                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                                    <span>Descargar Excel</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filtros -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-6">
+                            <input type="text" id="filter-search" oninput="renderTable()" placeholder="Buscar apunte..."
+                                class="min-h-[50px] px-4 py-2.5 text-base font-bold bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                            
+                            <select id="filter-type" onchange="renderTable()" class="min-h-[50px] px-4 py-2.5 text-base font-bold bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                                <option value="all">Todos los movimientos</option>
+                                <option value="expense">Solo salidas (gastos)</option>
+                                <option value="income">Solo entradas (ingresos)</option>
+                                <option value="unverified">Pendientes de revisar</option>
+                            </select>
+
+                            <select id="filter-month" onchange="renderTable()" class="min-h-[50px] px-4 py-2.5 text-base font-bold bg-slate-50 border-2 border-slate-300 rounded-2xl focus:border-blue-600 focus:bg-white focus:outline-none">
+                                <option value="all">Todos los meses</option>
+                            </select>
+                        </div>
+
+                        <!-- Tabla Responsiva -->
+                        <div class="overflow-x-auto rounded-2xl border-2 border-slate-200">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 border-b-2 border-slate-200 text-slate-700 text-sm uppercase tracking-wider">
+                                        <th class="py-3.5 px-4 text-center">Revisado</th>
+                                        <th class="py-3.5 px-4">Fecha</th>
+                                        <th class="py-3.5 px-4">Concepto</th>
+                                        <th class="py-3.5 px-4">Categoría</th>
+                                        <th class="py-3.5 px-4 text-right">Monto</th>
+                                        <th class="py-3.5 px-4 text-center">Borrar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-table-body" class="divide-y divide-slate-200 text-base"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="empty-table-msg" class="hidden text-center py-10">
+                            <p class="text-xl font-bold text-slate-500">No se encontraron movimientos con esos filtros.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================
+         8. BARRA INFERIOR FIJA PARA MÓVILES (<768px)
+         ========================================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-200 shadow-2xl z-30 px-3 pt-2 pb-2 bottom-nav-safe">
+        <div class="grid grid-cols-3 gap-2 items-center">
+            <button id="mob-nav-summary" onclick="switchTab('summary')" class="min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-blue-700 text-white font-extrabold text-sm shadow">
+                <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+                <span>Resumen</span>
+            </button>
+            
+            <button onclick="startVoiceRecognition()" class="min-h-[64px] -mt-3 rounded-2xl flex flex-col items-center justify-center gap-1 bg-red-600 active:bg-red-700 text-white font-extrabold text-sm shadow-xl border-2 border-white">
+                <i data-lucide="mic" class="w-7 h-7"></i>
+                <span>Dictar</span>
+            </button>
+
+            <button id="mob-nav-table" onclick="switchTab('table')" class="min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-800 font-extrabold text-sm">
+                <i data-lucide="table-2" class="w-6 h-6"></i>
+                <span>Tabla</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         LÓGICA DE LA APLICACIÓN
+         ========================================== -->
+    <script>
+        const STORAGE_KEY = 'cuentas_claras_transactions_v1';
+        const LOANS_KEY = 'cuentas_claras_loans_v1';
+        const CURRENCY_KEY = 'cuentas_claras_currency_v1';
+        const TTS_KEY = 'cuentas_claras_tts_v1';
+        const PIN_HASH_KEY = 'cuentas_claras_pin_hash_v1';
+
+        // ==========================================
+        // 1. SEGURIDAD DIGITAL Y SANITIZACIÓN
+        // ==========================================
+        function sanitizeText(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .trim();
+        }
+
+        async function hashPinSHA256(pin) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode('CC_SALT_2026_' + pin);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        const ALLOWED_CATEGORIES = ['Alimentación', 'Salud', 'Servicios', 'Vivienda', 'Pensión/Ingresos', 'Otros'];
+
+        function isValidTransaction(tx) {
+            if (!tx || typeof tx !== 'object') return false;
+            if (typeof tx.id !== 'string' || tx.id.length > 50) return false;
+            if (tx.type !== 'income' && tx.type !== 'expense') return false;
+            if (typeof tx.amount !== 'number' || !Number.isFinite(tx.amount) || tx.amount <= 0 || tx.amount > 999999999) return false;
+            if (typeof tx.description !== 'string' || tx.description.trim().length === 0) return false;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(tx.date)) return false;
+            return true;
+        }
+
+        function isValidLoan(loan) {
+            if (!loan || typeof loan !== 'object') return false;
+            if (typeof loan.id !== 'string' || loan.id.length > 50) return false;
+            if (loan.type !== 'lent' && loan.type !== 'borrowed') return false;
+            if (typeof loan.person !== 'string' || loan.person.trim().length === 0) return false;
+            if (typeof loan.amount !== 'number' || !Number.isFinite(loan.amount) || loan.amount <= 0 || loan.amount > 999999999) return false;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(loan.date)) return false;
+            return true;
+        }
+
+        // ==========================================
+        // 2. SISTEMA DE BLOQUEO POR PIN
+        // ==========================================
+        let pinBuffer = '';
+        let pinMode = 'unlock';
+        let tempNewPin = '';
+
+        function hasPinConfigured() {
+            return Boolean(localStorage.getItem(PIN_HASH_KEY));
+        }
+
+        function updateLockButtonsVisibility() {
+            const active = hasPinConfigured();
+            const headerBtn = document.getElementById('header-lock-btn');
+            const deskBtn = document.getElementById('desk-lock-btn');
+            if (active) {
+                headerBtn.classList.remove('hidden');
+                headerBtn.classList.add('flex');
+                deskBtn.classList.remove('hidden');
+                deskBtn.classList.add('flex');
+            } else {
+                headerBtn.classList.add('hidden');
+                headerBtn.classList.remove('flex');
+                deskBtn.classList.add('hidden');
+                deskBtn.classList.remove('flex');
+            }
+        }
+
+        function openPinScreen(mode = 'unlock') {
+            pinMode = mode;
+            pinBuffer = '';
+            document.getElementById('pin-error-msg').textContent = '';
+            updatePinDots();
+
+            const title = document.getElementById('pin-screen-title');
+            const sub = document.getElementById('pin-screen-subtitle');
+            const cancelBtn = document.getElementById('pin-cancel-setup-btn');
+            const spacer = document.getElementById('pin-spacer');
+
+            if (mode === 'unlock') {
+                title.textContent = 'Cuentas Protegidas';
+                sub.textContent = 'Ingresa tu PIN de 4 números para continuar';
+                cancelBtn.classList.add('hidden');
+                spacer.classList.remove('hidden');
+            } else if (mode === 'setup_1') {
+                title.textContent = 'Crear PIN de Seguridad';
+                sub.textContent = 'Elige 4 números fáciles de recordar';
+                cancelBtn.classList.remove('hidden');
+                spacer.classList.add('hidden');
+            } else if (mode === 'setup_2') {
+                title.textContent = 'Confirma tu PIN';
+                sub.textContent = 'Vuelve a escribir los mismos 4 números';
+                cancelBtn.classList.remove('hidden');
+                spacer.classList.add('hidden');
+            } else if (mode === 'disable') {
+                title.textContent = 'Quitar PIN';
+                sub.textContent = 'Ingresa tu PIN actual para desactivarlo';
+                cancelBtn.classList.remove('hidden');
+                spacer.classList.add('hidden');
+            }
+
+            const screen = document.getElementById('pin-lock-screen');
+            screen.classList.remove('hidden');
+            screen.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closePinScreen() {
+            const screen = document.getElementById('pin-lock-screen');
+            screen.classList.add('hidden');
+            screen.classList.remove('flex');
+            pinBuffer = '';
+            tempNewPin = '';
+        }
+
+        function cancelPinSetup() {
+            if (pinMode !== 'unlock') closePinScreen();
+        }
+
+        function lockAppNow() {
+            if (hasPinConfigured()) openPinScreen('unlock');
+        }
+
+        function updatePinDots() {
+            const dots = document.getElementById('pin-dots').children;
+            for (let i = 0; i < 4; i++) {
+                dots[i].className = i < pinBuffer.length
+                    ? 'w-5 h-5 rounded-full border-2 border-emerald-400 bg-emerald-400 scale-110 transition-all'
+                    : 'w-5 h-5 rounded-full border-2 border-slate-500 bg-transparent transition-all';
+            }
+        }
+
+        function handlePinKey(digit) {
+            if (pinBuffer.length >= 4) return;
+            pinBuffer += digit;
+            document.getElementById('pin-error-msg').textContent = '';
+            updatePinDots();
+            if (pinBuffer.length === 4) setTimeout(evaluatePinEntry, 150);
+        }
+
+        function handlePinBackspace() {
+            pinBuffer = pinBuffer.slice(0, -1);
+            document.getElementById('pin-error-msg').textContent = '';
+            updatePinDots();
+        }
+
+        async function evaluatePinEntry() {
+            const errEl = document.getElementById('pin-error-msg');
+            if (pinMode === 'unlock') {
+                const storedHash = localStorage.getItem(PIN_HASH_KEY);
+                const inputHash = await hashPinSHA256(pinBuffer);
+                if (inputHash === storedHash) {
+                    closePinScreen();
+                    showToast('Bienvenido a Cuentas Claras');
+                } else {
+                    errEl.textContent = 'PIN incorrecto. Intenta de nuevo.';
+                    pinBuffer = '';
+                    updatePinDots();
+                }
+            } else if (pinMode === 'setup_1') {
+                tempNewPin = pinBuffer;
+                openPinScreen('setup_2');
+            } else if (pinMode === 'setup_2') {
+                if (pinBuffer === tempNewPin) {
+                    const hash = await hashPinSHA256(pinBuffer);
+                    localStorage.setItem(PIN_HASH_KEY, hash);
+                    updateLockButtonsVisibility();
+                    closePinScreen();
+                    showToast('PIN de seguridad activado correctamente');
+                } else {
+                    errEl.textContent = 'Los números no coincidieron. Empieza de nuevo.';
+                    setTimeout(() => openPinScreen('setup_1'), 900);
+                }
+            } else if (pinMode === 'disable') {
+                const storedHash = localStorage.getItem(PIN_HASH_KEY);
+                const inputHash = await hashPinSHA256(pinBuffer);
+                if (inputHash === storedHash) {
+                    localStorage.removeItem(PIN_HASH_KEY);
+                    updateLockButtonsVisibility();
+                    closePinScreen();
+                    showToast('PIN desactivado');
+                } else {
+                    errEl.textContent = 'PIN incorrecto.';
+                    pinBuffer = '';
+                    updatePinDots();
+                }
+            }
+        }
+
+        function openSecurityModal() {
+            const container = document.getElementById('pin-status-actions');
+            const searchInput = document.getElementById('currency-search-input');
+            if (searchInput) searchInput.value = '';
+            populateGlobalCurrencies('');
+
+            if (hasPinConfigured()) {
+                container.innerHTML = `
+                    <button type="button" onclick="closeSecurityModal(); openPinScreen('setup_1');" class="flex-1 min-h-[56px] py-3 px-4 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-base">
+                        Cambiar PIN
+                    </button>
+                    <button type="button" onclick="closeSecurityModal(); openPinScreen('disable');" class="flex-1 min-h-[56px] py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-base">
+                        Quitar PIN
+                    </button>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button type="button" onclick="closeSecurityModal(); openPinScreen('setup_1');" class="w-full min-h-[56px] py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg flex items-center justify-center gap-2 shadow">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                        <span>Activar PIN de 4 números</span>
+                    </button>
+                `;
+            }
+            document.getElementById('security-modal').classList.remove('hidden');
+            document.getElementById('security-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSecurityModal() {
+            document.getElementById('security-modal').classList.add('hidden');
+            document.getElementById('security-modal').classList.remove('flex');
+        }
+
+        // ==========================================
+        // 3. DIRECTORIO MUNDIAL DE PAÍSES Y MONEDAS (ISO 4217)
+        // ==========================================
+        const COUNTRY_CURRENCY_MAP = {
+            AED: "Emiratos Árabes Unidos", AFN: "Afganistán", ALL: "Albania", AMD: "Armenia",
+            ANG: "Curazao, Sint Maarten", AOA: "Angola", ARS: "Argentina", AUD: "Australia",
+            AWG: "Aruba", AZN: "Azerbaiyán", BAM: "Bosnia y Herzegovina", BBD: "Barbados",
+            BDT: "Bangladés", BGN: "Bulgaria", BHD: "Baréin", BIF: "Burundi",
+            BMD: "Bermudas", BND: "Brunéi", BOB: "Bolivia", BRL: "Brasil",
+            BSD: "Bahamas", BTN: "Bután", BWP: "Botsuana", BYN: "Bielorrusia",
+            BZD: "Belice", CAD: "Canadá", CDF: "República Democrática del Congo", CHF: "Suiza, Liechtenstein",
+            CLP: "Chile", CNY: "China", COP: "Colombia", CRC: "Costa Rica",
+            CUP: "Cuba", CVE: "Cabo Verde", CZK: "Chequia, República Checa", DJF: "Yibuti",
+            DKK: "Dinamarca", DOP: "República Dominicana", DZD: "Argelia", EGP: "Egipto",
+            ERN: "Eritrea", ETB: "Etiopía", EUR: "España, Francia, Alemania, Italia, Portugal, Unión Europea",
+            FJD: "Fiyi", FKP: "Islas Malvinas", GBP: "Reino Unido, Inglaterra", GEL: "Georgia",
+            GHS: "Ghana", GIP: "Gibraltar", GMD: "Gambia", GNF: "Guinea",
+            GTQ: "Guatemala", GYD: "Guyana", HKD: "Hong Kong", HNL: "Honduras",
+            HTG: "Haití", HUF: "Hungría", IDR: "Indonesia", ILS: "Israel",
+            INR: "India", IQD: "Irak", IRR: "Irán", ISK: "Islandia",
+            JMD: "Jamaica", JOD: "Jordania", JPY: "Japón", KES: "Kenia",
+            KGS: "Kirguistán", KHR: "Camboya", KMF: "Comoras", KPW: "Corea del Norte",
+            KRW: "Corea del Sur", KWD: "Kuwait", KYD: "Islas Caimán", KZT: "Kazajistán",
+            LAK: "Laos", LBP: "Líbano", LKR: "Sri Lanka", LRD: "Liberia",
+            LSL: "Lesoto", LYD: "Libia", MAD: "Marruecos", MDL: "Moldavia",
+            MGA: "Madagascar", MKD: "Macedonia del Norte", MMK: "Birmania, Myanmar", MNT: "Mongolia",
+            MOP: "Macao", MRU: "Mauritania", MUR: "Mauricio", MVR: "Maldivas",
+            MWK: "Malaui", MXN: "México", MYR: "Malasia", MZN: "Mozambique",
+            NAD: "Namibia", NGN: "Nigeria", NIO: "Nicaragua", NOK: "Noruega",
+            NPR: "Nepal", NZD: "Nueva Zelanda", OMR: "Omán", PAB: "Panamá",
+            PEN: "Perú", PGK: "Papúa Nueva Guinea", PHP: "Filipinas", PKR: "Pakistán",
+            PLN: "Polonia", PYG: "Paraguay", QAR: "Catar", RON: "Rumania",
+            RSD: "Serbia", RUB: "Rusia", RWF: "Ruanda", SAR: "Arabia Saudita",
+            SBD: "Islas Salomón", SCR: "Seychelles", SDG: "Sudán", SEK: "Suecia",
+            SGD: "Singapur", SHP: "Santa Elena", SLE: "Sierra Leona", SOS: "Somalia",
+            SRD: "Surinam", SSP: "Sudán del Sur", STN: "Santo Tomé y Príncipe", SVC: "El Salvador",
+            SYP: "Siria", SZL: "Esuatini", THB: "Tailandia", TJS: "Tayikistán",
+            TMT: "Turkmenistán", TND: "Túnez", TOP: "Tonga", TRY: "Turquía",
+            TTD: "Trinidad y Tobago", TWD: "Taiwán", TZS: "Tanzania", UAH: "Ucrania",
+            UGX: "Uganda", USD: "Estados Unidos, Ecuador, El Salvador, Panamá, Puerto Rico",
+            UYU: "Uruguay", UZS: "Uzbekistán", VES: "Venezuela", VND: "Vietnam",
+            VUV: "Vanuatu", WST: "Samoa", XAF: "Camerún, Gabón, Congo",
+            XCD: "Antigua y Barbuda, Dominica, Granada, Santa Lucía", XOF: "Senegal, Costa de Marfil, Malí",
+            XPF: "Polinesia Francesa", YER: "Yemen", ZAR: "Sudáfrica", ZMW: "Zambia", ZWL: "Zimbabue"
+        };
+
+        const WORLD_CURRENCY_CODES = Object.keys(COUNTRY_CURRENCY_MAP);
+
+        const currencyDisplayNames = typeof Intl !== 'undefined' && Intl.DisplayNames
+            ? new Intl.DisplayNames(['es'], { type: 'currency' })
+            : null;
+
+        function normalizeSearchText(str) {
+            return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        }
+
+        function getCurrencyName(code) {
+            try {
+                const name = currencyDisplayNames ? currencyDisplayNames.of(code) : code;
+                return name ? name.charAt(0).toUpperCase() + name.slice(1) : code;
+            } catch (e) {
+                return code;
+            }
+        }
+
+        function getCurrencySymbol(code) {
+            try {
+                const parts = new Intl.NumberFormat('es', {
+                    style: 'currency',
+                    currency: code,
+                    currencyDisplay: 'narrowSymbol'
+                }).formatToParts(0);
+                const symPart = parts.find(p => p.type === 'currency');
+                return symPart ? symPart.value : code;
+            } catch (e) {
+                return code;
+            }
+        }
+
+        let currentCurrency = WORLD_CURRENCY_CODES.includes(localStorage.getItem(CURRENCY_KEY))
+            ? localStorage.getItem(CURRENCY_KEY)
+            : 'MXN';
+        let ttsEnabled = localStorage.getItem(TTS_KEY) !== 'false';
+
+        function populateGlobalCurrencies(filterText = '', autoSelectFirstMatch = false) {
+            const select = document.getElementById('settings-currency-selector');
+            if (!select) return;
+
+            const query = normalizeSearchText(filterText);
+            const filteredCodes = WORLD_CURRENCY_CODES.filter(code => {
+                const country = normalizeSearchText(COUNTRY_CURRENCY_MAP[code] || '');
+                const name = normalizeSearchText(getCurrencyName(code));
+                return country.includes(query) || code.toLowerCase().includes(query) || name.includes(query);
+            });
+
+            select.innerHTML = '';
+            if (filteredCodes.length === 0) {
+                select.innerHTML = `<option value="${currentCurrency}">No se encontró ese país</option>`;
+                return;
+            }
+
+            filteredCodes.forEach((code, idx) => {
+                const name = getCurrencyName(code);
+                const sym = getCurrencySymbol(code);
+                const country = COUNTRY_CURRENCY_MAP[code];
+                const opt = document.createElement('option');
+                opt.value = code;
+                opt.textContent = `${name} (${sym} ${code}) — ${country}`;
+                if (autoSelectFirstMatch && query.length > 0 && idx === 0) {
+                    opt.selected = true;
+                } else if (!autoSelectFirstMatch && code === currentCurrency) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            });
+
+            if (autoSelectFirstMatch && query.length >= 2 && filteredCodes.length > 0) {
+                const matchedCode = filteredCodes[0];
+                if (matchedCode !== currentCurrency) {
+                    changeCurrency(matchedCode, false);
+                }
+            }
+        }
+
+        function filterCurrencyOptions(query) {
+            populateGlobalCurrencies(query, true);
+        }
+
+        function changeCurrency(code, showNotification = true) {
+            if (!WORLD_CURRENCY_CODES.includes(code)) return;
+            currentCurrency = code;
+            localStorage.setItem(CURRENCY_KEY, code);
+            updateCurrencyUI();
+            refreshAllViews();
+            if (showNotification) {
+                showToast(`Moneda cambiada a ${getCurrencyName(code)} (${code})`);
+            }
+        }
+
+        function updateCurrencyUI() {
+            const sym = getCurrencySymbol(currentCurrency);
+            const formSym = document.getElementById('form-currency-symbol');
+            const loanSym = document.getElementById('loan-currency-symbol');
+            const headerLbl = document.getElementById('header-currency-label');
+            const badgeLbl = document.getElementById('current-currency-badge');
+
+            if (formSym) formSym.textContent = sym;
+            if (loanSym) loanSym.textContent = sym;
+            if (headerLbl) headerLbl.textContent = `${currentCurrency} (${sym})`;
+            if (badgeLbl) badgeLbl.textContent = `${currentCurrency} (${sym})`;
+        }
+
+        // ==========================================
+        // 4. DATOS DE TRANSACCIONES Y PRÉSTAMOS
+        // ==========================================
+        function getDefaultLoans() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            return [
+                {
+                    id: 'loan-1',
+                    date: `${yyyy}-${mm}-02`,
+                    type: 'lent',
+                    person: 'Carlos (vecino)',
+                    note: 'Para emergencia médica',
+                    amount: 500,
+                    settled: false
+                }
+            ];
+        }
+
+        let loans = [];
+
+        function loadLoans() {
+            const saved = localStorage.getItem(LOANS_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        loans = parsed.filter(isValidLoan).map(l => ({
+                            ...l,
+                            person: sanitizeText(l.person),
+                            note: sanitizeText(l.note || ''),
+                            settled: Boolean(l.settled)
+                        }));
+                    } else {
+                        loans = getDefaultLoans();
+                    }
+                } catch (e) {
+                    loans = getDefaultLoans();
+                }
+            } else {
+                loans = getDefaultLoans();
+                saveLoans();
+            }
+        }
+
+        function saveLoans() {
+            const validList = loans.filter(isValidLoan);
+            localStorage.setItem(LOANS_KEY, JSON.stringify(validList));
+        }
+
+        function getDefaultTransactions() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            return [
+                {
+                    id: 'tx-1',
+                    date: `${yyyy}-${mm}-01`,
+                    type: 'income',
+                    category: 'Pensión/Ingresos',
+                    description: 'Depósito de pensión mensual',
+                    amount: 8500,
+                    verified: true
+                },
+                {
+                    id: 'tx-2',
+                    date: `${yyyy}-${mm}-03`,
+                    type: 'expense',
+                    category: 'Servicios',
+                    description: 'Pago recibo de luz y agua',
+                    amount: 680,
+                    verified: true
+                },
+                {
+                    id: 'tx-3',
+                    date: `${yyyy}-${mm}-05`,
+                    type: 'expense',
+                    category: 'Alimentación',
+                    description: 'Compras de despensa en el súper',
+                    amount: 1250,
+                    verified: false
+                },
+                {
+                    id: 'tx-4',
+                    date: `${yyyy}-${mm}-07`,
+                    type: 'expense',
+                    category: 'Salud',
+                    description: 'Medicinas en farmacia',
+                    amount: 490,
+                    verified: false
+                }
+            ];
+        }
+
+        let transactions = [];
+
+        function loadTransactions() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        transactions = parsed.filter(isValidTransaction).map(tx => ({
+                            ...tx,
+                            description: sanitizeText(tx.description),
+                            category: ALLOWED_CATEGORIES.includes(tx.category) ? tx.category : 'Otros',
+                            verified: Boolean(tx.verified)
+                        }));
+                    } else {
+                        transactions = getDefaultTransactions();
+                    }
+                } catch (e) {
+                    transactions = getDefaultTransactions();
+                }
+            } else {
+                transactions = getDefaultTransactions();
+                saveTransactions();
+            }
+        }
+
+        function saveTransactions() {
+            const validList = transactions.filter(isValidTransaction);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(validList));
+        }
+
+        // ==========================================
+        // 5. UTILIDADES DE FORMATO, VOZ Y NOTIFICACIONES
+        // ==========================================
+        function formatMoney(amount) {
+            try {
+                return new Intl.NumberFormat('es', {
+                    style: 'currency',
+                    currency: currentCurrency,
+                    currencyDisplay: 'narrowSymbol',
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(Number(amount));
+            } catch (e) {
+                return `${currentCurrency} ${Number(amount).toFixed(2)}`;
+            }
+        }
+
+        function formatDateHuman(dateStr) {
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-');
+            const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
+        }
+
+        let toastTimer = null;
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            if (isError) {
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+                iconEl.className = 'w-8 h-8 text-amber-400 shrink-0';
+            } else {
+                iconEl.setAttribute('data-lucide', 'check-circle');
+                iconEl.className = 'w-8 h-8 text-emerald-400 shrink-0';
+            }
+            lucide.createIcons();
+
+            container.classList.remove('opacity-0', 'translate-y-4');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                container.classList.add('opacity-0', 'translate-y-4');
+            }, 3500);
+        }
+
+        function speakText(text) {
+            if (!ttsEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-MX';
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleVoiceFeedback() {
+            ttsEnabled = !ttsEnabled;
+            localStorage.setItem(TTS_KEY, ttsEnabled);
+            updateTTSButtonUI();
+            showToast(ttsEnabled ? 'Respuesta hablada activada' : 'Respuesta hablada silenciada');
+        }
+
+        function updateTTSButtonUI() {
+            const icon = document.getElementById('tts-icon');
+            const label = document.getElementById('tts-label');
+            if (ttsEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                icon.className = 'w-5 h-5 text-emerald-400';
+                label.textContent = 'Voz: Activada';
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                icon.className = 'w-5 h-5 text-slate-400';
+                label.textContent = 'Voz: Silencio';
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. RECONOCIMIENTO DE VOZ
+        // ==========================================
+        function startVoiceRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast("Tu navegador no soporta dictado por voz. Usa los botones de abajo para escribir.", true);
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'es-MX';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            const btn = document.getElementById('voice-btn');
+            const btnText = document.getElementById('voice-btn-text');
+            const feedbackBox = document.getElementById('voice-feedback-box');
+
+            recognition.onstart = () => {
+                btn.classList.add('mic-recording');
+                btnText.textContent = 'Escuchando...';
+                feedbackBox.classList.remove('hidden');
+                feedbackBox.textContent = '🎙️ Te escucho... Di por ejemplo: "Gasté 200 en la farmacia"';
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                feedbackBox.textContent = `Escuché: "${transcript}"`;
+                processSpokenCommand(transcript);
+            };
+
+            recognition.onerror = (event) => {
+                let errorMsg = "No pude escucharte bien. Intenta de nuevo.";
+                if (event.error === 'not-allowed') {
+                    errorMsg = "Por favor permite el uso del micrófono en tu navegador.";
+                }
+                feedbackBox.textContent = errorMsg;
+                showToast(errorMsg, true);
+            };
+
+            recognition.onend = () => {
+                btn.classList.remove('mic-recording');
+                btnText.textContent = 'Dictar movimiento';
+            };
+
+            recognition.start();
+        }
+
+        function processSpokenCommand(text) {
+            const lower = text.toLowerCase();
+            const cleanedNumbers = lower.replace(/,/g, '');
+            const numberMatch = cleanedNumbers.match(/(\d+(\.\d+)?)/);
+
+            // Detectar si es un préstamo dictado por voz (ej. "Le presté 500 a Juan" o "Me prestó 300 Ana")
+            const isLentVoice = /(presté|preste|le di prestado)/.test(lower);
+            const isBorrowedVoice = /(me prestó|me presto|me prestaron|pedí prestado|pedi prestado)/.test(lower);
+
+            if ((isLentVoice || isBorrowedVoice) && numberMatch) {
+                const amount = parseFloat(numberMatch[0]);
+                const loanType = isLentVoice ? 'lent' : 'borrowed';
+                const personMatch = text.match(/(?:a|de)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑa-záéíóúñ]+)?)/i);
+                const personName = personMatch ? sanitizeText(personMatch[1]) : 'Persona (por voz)';
+                const todayStr = new Date().toISOString().split('T')[0];
+
+                const newLoan = {
+                    id: 'loan-' + Date.now(),
+                    date: todayStr,
+                    type: loanType,
+                    person: personName,
+                    note: sanitizeText(text),
+                    amount: amount,
+                    settled: false
+                };
+
+                if (isValidLoan(newLoan)) {
+                    loans.unshift(newLoan);
+                    saveLoans();
+                    refreshAllViews();
+                    const label = loanType === 'lent' ? `préstamo a ${personName}` : `préstamo recibido de ${personName}`;
+                    const confirmLoanMsg = `Listo. Anoté un ${label} por ${formatMoney(amount)}.`;
+                    showToast(confirmLoanMsg);
+                    speakText(confirmLoanMsg);
+                    return;
+                }
+            }
+
+            const incomeKeywords = ['recibí', 'recibi', 'entró', 'entro', 'ingreso', 'pensión', 'pension', 'cobr', 'gané', 'gane', 'me dieron', 'depositaron', 'depósito'];
+            const isIncome = incomeKeywords.some(kw => lower.includes(kw));
+            const type = isIncome ? 'income' : 'expense';
+
+            if (!numberMatch) {
+                const msg = "No escuché la cantidad de dinero. Di el número, por ejemplo: Gasté 150 en pan.";
+                showToast(msg, true);
+                speakText(msg);
+                return;
+            }
+
+            const amount = parseFloat(numberMatch[0]);
+
+            let category = isIncome ? 'Pensión/Ingresos' : 'Otros';
+            if (!isIncome) {
+                if (/(súper|super|comida|mercado|pan|tortilla|carne|fruta|verdura|despensa|restaurante|leche)/.test(lower)) {
+                    category = 'Alimentación';
+                } else if (/(farmacia|medicina|doctor|médico|medico|consulta|hospital|pastilla|salud)/.test(lower)) {
+                    category = 'Salud';
+                } else if (/(luz|agua|teléfono|telefono|internet|gas|recibo|cable|celular)/.test(lower)) {
+                    category = 'Servicios';
+                } else if (/(renta|casa|alquiler|predial|mantenimiento|reparación|reparacion)/.test(lower)) {
+                    category = 'Vivienda';
+                }
+            }
+
+            const rawDesc = text.charAt(0).toUpperCase() + text.slice(1);
+            const description = sanitizeText(rawDesc);
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            const newTx = {
+                id: 'tx-' + Date.now(),
+                date: todayStr,
+                type: type,
+                category: category,
+                description: description || 'Movimiento dictado por voz',
+                amount: amount,
+                verified: false
+            };
+
+            if (!isValidTransaction(newTx)) {
+                showToast("No se pudo validar el movimiento dictado.", true);
+                return;
+            }
+
+            transactions.unshift(newTx);
+            saveTransactions();
+            refreshAllViews();
+
+            const tipoTexto = type === 'income' ? 'entrada de dinero' : 'gasto';
+            const confirmMsg = `Listo. Anoté un ${tipoTexto} de ${formatMoney(amount)} en ${category}.`;
+            showToast(confirmMsg);
+            speakText(confirmMsg);
+        }
+
+        // ==========================================
+        // 7. MODAL MANUAL Y GESTIÓN DE DATOS
+        // ==========================================
+        function openManualModal(type = 'expense') {
+            setFormType(type);
+            document.getElementById('entry-amount').value = '';
+            document.getElementById('entry-desc').value = '';
+            document.getElementById('entry-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('manual-modal').classList.remove('hidden');
+            document.getElementById('manual-modal').classList.add('flex');
+            setTimeout(() => document.getElementById('entry-amount').focus(), 100);
+        }
+
+        function closeManualModal() {
+            document.getElementById('manual-modal').classList.add('hidden');
+            document.getElementById('manual-modal').classList.remove('flex');
+        }
+
+        function setFormType(type) {
+            document.getElementById('entry-type').value = type;
+            const btnExp = document.getElementById('btn-type-expense');
+            const btnInc = document.getElementById('btn-type-income');
+            const catSelect = document.getElementById('entry-category');
+
+            if (type === 'expense') {
+                btnExp.className = "min-h-[56px] py-3.5 px-4 rounded-xl font-extrabold text-lg flex items-center justify-center gap-2 bg-red-600 text-white shadow";
+                btnInc.className = "min-h-[56px] py-3.5 px-4 rounded-xl font-extrabold text-lg flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-200";
+                if (catSelect.value === 'Pensión/Ingresos') catSelect.value = 'Alimentación';
+            } else {
+                btnInc.className = "min-h-[56px] py-3.5 px-4 rounded-xl font-extrabold text-lg flex items-center justify-center gap-2 bg-emerald-600 text-white shadow";
+                btnExp.className = "min-h-[56px] py-3.5 px-4 rounded-xl font-extrabold text-lg flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-200";
+                catSelect.value = 'Pensión/Ingresos';
+            }
+        }
+
+        document.getElementById('manual-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const type = document.getElementById('entry-type').value;
+            const amount = parseFloat(document.getElementById('entry-amount').value);
+            const description = sanitizeText(document.getElementById('entry-desc').value);
+            const categoryRaw = document.getElementById('entry-category').value;
+            const category = ALLOWED_CATEGORIES.includes(categoryRaw) ? categoryRaw : 'Otros';
+            const date = document.getElementById('entry-date').value;
+
+            if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999) {
+                showToast("Por favor escribe una cantidad válida.", true);
+                return;
+            }
+            if (!description) {
+                showToast("Por favor escribe una descripción.", true);
+                return;
+            }
+
+            const newTx = {
+                id: 'tx-' + Date.now(),
+                date,
+                type,
+                category,
+                description,
+                amount,
+                verified: false
+            };
+
+            if (!isValidTransaction(newTx)) {
+                showToast("Datos inválidos. Revisa la fecha y el monto.", true);
+                return;
+            }
+
+            transactions.unshift(newTx);
+            saveTransactions();
+            refreshAllViews();
+            closeManualModal();
+
+            const msg = `Guardado: ${description} por ${formatMoney(amount)}`;
+            showToast(msg);
+            speakText(msg);
+        });
+
+        function toggleVerified(id) {
+            const tx = transactions.find(t => t.id === id);
+            if (tx) {
+                tx.verified = !tx.verified;
+                saveTransactions();
+                renderTable();
+                showToast(tx.verified ? "Marcado como verificado con recibo" : "Desmarcado");
+            }
+        }
+
+        let pendingConfirmAction = null;
+
+        function openConfirmModal(title, desc, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            pendingConfirmAction = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            document.getElementById('confirm-modal').classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        document.getElementById('modal-cancel').onclick = closeConfirmModal;
+        document.getElementById('modal-confirm').onclick = () => {
+            if (pendingConfirmAction) pendingConfirmAction();
+            closeConfirmModal();
+        };
+
+        function deleteTransaction(id) {
+            openConfirmModal(
+                "¿Borrar este apunte?",
+                "Este movimiento se eliminará de tu lista permanente.",
+                () => {
+                    transactions = transactions.filter(t => t.id !== id);
+                    saveTransactions();
+                    refreshAllViews();
+                    showToast("Apunte eliminado");
+                }
+            );
+        }
+
+        function confirmDoubleClearAllData() {
+            openConfirmModal(
+                "Paso 1 de 2: ¿Borrar todos los datos?",
+                "Estás a punto de eliminar todos tus ingresos, gastos y registros guardados en este dispositivo.",
+                () => {
+                    setTimeout(() => {
+                        openConfirmModal(
+                            "Paso 2 de 2: Confirmación Final",
+                            "Esta acción es definitiva y no se puede deshacer. ¿Confirmas que deseas dejar tu cuenta en cero?",
+                            () => {
+                                transactions = [];
+                                loans = [];
+                                saveTransactions();
+                                saveLoans();
+                                refreshAllViews();
+                                showToast("Todos los datos fueron borrados de forma segura.");
+                            }
+                        );
+                    }, 200);
+                }
+            );
+        }
+
+        // ==========================================
+        // 7B. GESTIÓN DE PRÉSTAMOS (ME DEBEN / YO DEBO)
+        // ==========================================
+        function openLoanModal(type = 'lent') {
+            setLoanFormType(type);
+            document.getElementById('loan-person').value = '';
+            document.getElementById('loan-amount').value = '';
+            document.getElementById('loan-note').value = '';
+            document.getElementById('loan-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('loan-modal').classList.remove('hidden');
+            document.getElementById('loan-modal').classList.add('flex');
+            setTimeout(() => document.getElementById('loan-person').focus(), 100);
+        }
+
+        function closeLoanModal() {
+            document.getElementById('loan-modal').classList.add('hidden');
+            document.getElementById('loan-modal').classList.remove('flex');
+        }
+
+        function setLoanFormType(type) {
+            document.getElementById('loan-type').value = type;
+            const btnLent = document.getElementById('btn-loan-lent');
+            const btnBor = document.getElementById('btn-loan-borrowed');
+            if (type === 'lent') {
+                btnLent.className = "min-h-[56px] py-3.5 px-3 rounded-xl font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 bg-blue-700 text-white shadow";
+                btnBor.className = "min-h-[56px] py-3.5 px-3 rounded-xl font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-200";
+            } else {
+                btnBor.className = "min-h-[56px] py-3.5 px-3 rounded-xl font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 bg-amber-600 text-white shadow";
+                btnLent.className = "min-h-[56px] py-3.5 px-3 rounded-xl font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-200";
+            }
+        }
+
+        document.getElementById('loan-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const type = document.getElementById('loan-type').value;
+            const person = sanitizeText(document.getElementById('loan-person').value);
+            const amount = parseFloat(document.getElementById('loan-amount').value);
+            const note = sanitizeText(document.getElementById('loan-note').value);
+            const date = document.getElementById('loan-date').value;
+
+            if (!person || !Number.isFinite(amount) || amount <= 0) {
+                showToast("Por favor completa el nombre y la cantidad.", true);
+                return;
+            }
+
+            const newLoan = {
+                id: 'loan-' + Date.now(),
+                date,
+                type,
+                person,
+                note,
+                amount,
+                settled: false
+            };
+
+            if (!isValidLoan(newLoan)) {
+                showToast("Datos del préstamo inválidos.", true);
+                return;
+            }
+
+            loans.unshift(newLoan);
+            saveLoans();
+            refreshAllViews();
+            closeLoanModal();
+
+            const msg = type === 'lent'
+                ? `Anotado: Le prestaste ${formatMoney(amount)} a ${person}`
+                : `Anotado: ${person} te prestó ${formatMoney(amount)}`;
+            showToast(msg);
+            speakText(msg);
+        });
+
+        function toggleLoanSettled(id) {
+            const loan = loans.find(l => l.id === id);
+            if (!loan) return;
+            loan.settled = !loan.settled;
+            saveLoans();
+            renderLoans();
+            const msg = loan.settled
+                ? `Préstamo con ${loan.person} marcado como PAGADO`
+                : `Préstamo con ${loan.person} marcado como PENDIENTE`;
+            showToast(msg);
+            speakText(msg);
+        }
+
+        function deleteLoan(id) {
+            openConfirmModal(
+                "¿Borrar este préstamo?",
+                "Se eliminará este registro de préstamos.",
+                () => {
+                    loans = loans.filter(l => l.id !== id);
+                    saveLoans();
+                    renderLoans();
+                    showToast("Préstamo eliminado");
+                }
+            );
+        }
+
+        function renderLoans() {
+            let totalLent = 0;
+            let totalBorrowed = 0;
+
+            loans.forEach(l => {
+                if (!l.settled) {
+                    if (l.type === 'lent') totalLent += l.amount;
+                    else totalBorrowed += l.amount;
+                }
+            });
+
+            const lentEl = document.getElementById('display-lent-total');
+            const borEl = document.getElementById('display-borrowed-total');
+            if (lentEl) lentEl.textContent = formatMoney(totalLent);
+            if (borEl) borEl.textContent = formatMoney(totalBorrowed);
+
+            const container = document.getElementById('loans-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (loans.length === 0) {
+                container.innerHTML = `<p class="text-base text-slate-500 py-4 text-center">No tienes préstamos anotados.</p>`;
+                return;
+            }
+
+            const sortedLoans = [...loans].sort((a, b) => Number(a.settled) - Number(b.settled) || b.date.localeCompare(a.date));
+
+            sortedLoans.forEach(l => {
+                const isLent = l.type === 'lent';
+                const safePerson = sanitizeText(l.person);
+                const safeNote = sanitizeText(l.note);
+                const safeId = sanitizeText(l.id);
+                const badgeCls = isLent ? 'bg-blue-100 text-blue-900' : 'bg-amber-100 text-amber-900';
+                const badgeText = isLent ? 'Me debe' : 'Le debo';
+
+                container.innerHTML += `
+                    <div class="p-4 rounded-2xl border-2 ${l.settled ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase ${badgeCls}">${badgeText}</span>
+                                <span class="text-lg font-extrabold text-slate-900 ${l.settled ? 'line-through' : ''}">${safePerson}</span>
+                            </div>
+                            <p class="text-sm text-slate-500 font-medium">${formatDateHuman(l.date)}${safeNote ? ' • ' + safeNote : ''}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                            <span class="text-xl font-extrabold ${l.settled ? 'text-slate-400 line-through' : (isLent ? 'text-blue-700' : 'text-amber-700')}">
+                                ${formatMoney(l.amount)}
+                            </span>
+                            <button type="button" onclick="toggleLoanSettled('${safeId}')"
+                                class="min-h-[44px] px-3 py-1.5 rounded-xl font-extrabold text-sm border-2 transition ${l.settled ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 hover:bg-emerald-50 text-slate-800 border-slate-300'}">
+                                ${l.settled ? '✓ Pagado' : 'Marcar Pagado'}
+                            </button>
+                            <button type="button" onclick="deleteLoan('${safeId}')" class="p-2 text-slate-400 hover:text-red-600 rounded-xl" title="Borrar préstamo">
+                                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 8. NAVEGACIÓN MULTI-DISPOSITIVO
+        // ==========================================
+        function switchTab(tab) {
+            const summaryView = document.getElementById('view-summary');
+            const tableView = document.getElementById('view-table');
+            const tabSummary = document.getElementById('tab-nav-summary');
+            const tabTable = document.getElementById('tab-nav-table');
+            const mobSummary = document.getElementById('mob-nav-summary');
+            const mobTable = document.getElementById('mob-nav-table');
+
+            if (tab === 'summary') {
+                summaryView.classList.remove('hidden');
+                tableView.classList.add('hidden', 'lg:block');
+                if (tabSummary && tabTable) {
+                    tabSummary.className = "tab-btn min-h-[56px] py-3.5 px-4 rounded-2xl font-extrabold text-xl flex items-center justify-center gap-2.5 bg-blue-700 text-white shadow-md";
+                    tabTable.className = "tab-btn min-h-[56px] py-3.5 px-4 rounded-2xl font-extrabold text-xl flex items-center justify-center gap-2.5 bg-slate-100 text-slate-800 hover:bg-slate-200";
+                }
+                if (mobSummary && mobTable) {
+                    mobSummary.className = "min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-blue-700 text-white font-extrabold text-sm shadow";
+                    mobTable.className = "min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-800 font-extrabold text-sm";
+                }
+            } else {
+                summaryView.classList.add('hidden', 'lg:block');
+                tableView.classList.remove('hidden');
+                if (tabSummary && tabTable) {
+                    tabTable.className = "tab-btn min-h-[56px] py-3.5 px-4 rounded-2xl font-extrabold text-xl flex items-center justify-center gap-2.5 bg-blue-700 text-white shadow-md";
+                    tabSummary.className = "tab-btn min-h-[56px] py-3.5 px-4 rounded-2xl font-extrabold text-xl flex items-center justify-center gap-2.5 bg-slate-100 text-slate-800 hover:bg-slate-200";
+                }
+                if (mobSummary && mobTable) {
+                    mobTable.className = "min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-blue-700 text-white font-extrabold text-sm shadow";
+                    mobSummary.className = "min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-800 font-extrabold text-sm";
+                }
+                populateMonthFilter();
+                renderTable();
+            }
+        }
+
+        function switchDesktopMode(mode) {
+            const summaryView = document.getElementById('view-summary');
+            const tableView = document.getElementById('view-table');
+            const btnAll = document.getElementById('desk-nav-all');
+            const btnSum = document.getElementById('desk-nav-summary');
+            const btnTab = document.getElementById('desk-nav-table');
+
+            const activeCls = "w-full min-h-[56px] px-4 py-3.5 rounded-2xl font-extrabold text-lg flex items-center gap-3 bg-blue-700 text-white shadow-md transition";
+            const inactiveCls = "w-full min-h-[56px] px-4 py-3.5 rounded-2xl font-extrabold text-lg flex items-center gap-3 text-slate-300 hover:bg-slate-800 transition";
+
+            btnAll.className = mode === 'split' ? activeCls : inactiveCls;
+            btnSum.className = mode === 'summary' ? activeCls : inactiveCls;
+            btnTab.className = mode === 'table' ? activeCls : inactiveCls;
+
+            if (mode === 'split') {
+                summaryView.className = "xl:col-span-5 space-y-6 block";
+                tableView.className = "xl:col-span-7 space-y-6 block";
+            } else if (mode === 'summary') {
+                summaryView.className = "xl:col-span-12 max-w-3xl mx-auto w-full space-y-6 block";
+                tableView.className = "hidden";
+            } else if (mode === 'table') {
+                summaryView.className = "hidden";
+                tableView.className = "xl:col-span-12 space-y-6 block";
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (!document.getElementById('pin-lock-screen').classList.contains('hidden')) return;
+            if (e.altKey && e.key.toLowerCase() === 'v') {
+                e.preventDefault();
+                startVoiceRecognition();
+            } else if (e.altKey && e.key.toLowerCase() === 'n') {
+                e.preventDefault();
+                openManualModal('expense');
+            } else if (e.altKey && e.key.toLowerCase() === 'l') {
+                e.preventDefault();
+                if (hasPinConfigured()) lockAppNow();
+                else openSecurityModal();
+            }
+        });
+
+        function refreshAllViews() {
+            renderDashboard();
+            renderLoans();
+            populateMonthFilter();
+            renderTable();
+        }
+
+        function renderDashboard() {
+            let totalIncome = 0;
+            let totalExpense = 0;
+            const categoryTotals = {};
+
+            transactions.forEach(tx => {
+                if (tx.type === 'income') {
+                    totalIncome += tx.amount;
+                } else {
+                    totalExpense += tx.amount;
+                    categoryTotals[tx.category] = (categoryTotals[tx.category] || 0) + tx.amount;
+                }
+            });
+
+            const balance = totalIncome - totalExpense;
+            const balanceEl = document.getElementById('display-balance');
+            balanceEl.textContent = formatMoney(balance);
+            balanceEl.className = `text-4xl sm:text-5xl font-extrabold my-3 tracking-tight break-words ${balance < 0 ? 'text-red-700' : 'text-slate-900'}`;
+
+            const statusEl = document.getElementById('balance-status-msg');
+            if (balance < 0) {
+                statusEl.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-base sm:text-lg font-bold bg-red-100 text-red-900";
+                statusEl.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5"></i> Atención: Has gastado más de lo que entró`;
+            } else {
+                statusEl.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-base sm:text-lg font-bold bg-emerald-100 text-emerald-900";
+                statusEl.innerHTML = `<i data-lucide="thumbs-up" class="w-5 h-5"></i> Tus cuentas están en orden`;
+            }
+
+            document.getElementById('display-income').textContent = formatMoney(totalIncome);
+            document.getElementById('display-expense').textContent = formatMoney(totalExpense);
+
+            const barsContainer = document.getElementById('category-bars-container');
+            barsContainer.innerHTML = '';
+
+            const sortedCats = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+            if (sortedCats.length === 0) {
+                barsContainer.innerHTML = `<p class="text-lg text-slate-500 py-6 text-center">Aún no tienes gastos registrados.</p>`;
+            } else {
+                const colors = ['bg-blue-600', 'bg-amber-500', 'bg-emerald-600', 'bg-purple-600', 'bg-rose-600'];
+                sortedCats.forEach(([cat, amount], idx) => {
+                    const pct = totalExpense > 0 ? Math.round((amount / totalExpense) * 100) : 0;
+                    const barColor = colors[idx % colors.length];
+                    barsContainer.innerHTML += `
+                        <div>
+                            <div class="flex justify-between items-baseline mb-1.5">
+                                <span class="text-lg font-extrabold text-slate-800">${cat}</span>
+                                <span class="text-lg font-bold text-slate-700">${formatMoney(amount)} (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-5 overflow-hidden border border-slate-200">
+                                <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            const recentContainer = document.getElementById('recent-list-container');
+            recentContainer.innerHTML = '';
+            const recent = [...transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+
+            if (recent.length === 0) {
+                recentContainer.innerHTML = `<p class="text-lg text-slate-500 py-6 text-center">No hay apuntes recientes.</p>`;
+            } else {
+                recent.forEach(tx => {
+                    const isInc = tx.type === 'income';
+                    const safeDesc = sanitizeText(tx.description);
+                    const safeCat = sanitizeText(tx.category);
+                    recentContainer.innerHTML += `
+                        <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="pr-3">
+                                <p class="text-lg font-extrabold text-slate-900 leading-snug">${safeDesc}</p>
+                                <p class="text-base text-slate-500 font-medium">${formatDateHuman(tx.date)} • ${safeCat}</p>
+                            </div>
+                            <span class="text-xl font-extrabold whitespace-nowrap ${isInc ? 'text-emerald-700' : 'text-red-700'}">
+                                ${isInc ? '+' : '-'}${formatMoney(tx.amount)}
+                            </span>
+                        </div>
+                    `;
+                });
+            }
+
+            lucide.createIcons();
+        }
+
+        function populateMonthFilter() {
+            const select = document.getElementById('filter-month');
+            const currentVal = select.value;
+            const monthsSet = new Set();
+
+            transactions.forEach(tx => {
+                if (tx.date && tx.date.length >= 7) {
+                    monthsSet.add(tx.date.substring(0, 7));
+                }
+            });
+
+            const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            select.innerHTML = '<option value="all">Todos los meses</option>';
+            Array.from(monthsSet).sort().reverse().forEach(ym => {
+                const [y, m] = ym.split('-');
+                const label = `${monthNames[parseInt(m, 10) - 1]} ${y}`;
+                select.innerHTML += `<option value="${ym}">${label}</option>`;
+            });
+
+            if (Array.from(monthsSet).includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('transactions-table-body');
+            const emptyMsg = document.getElementById('empty-table-msg');
+            const searchQuery = document.getElementById('filter-search').value.toLowerCase().trim();
+            const typeFilter = document.getElementById('filter-type').value;
+            const monthFilter = document.getElementById('filter-month').value;
+
+            const filtered = transactions
+                .filter(tx => {
+                    const matchesSearch = tx.description.toLowerCase().includes(searchQuery) || tx.category.toLowerCase().includes(searchQuery);
+                    const matchesType = 
+                        typeFilter === 'all' ? true :
+                        typeFilter === 'unverified' ? !tx.verified :
+                        tx.type === typeFilter;
+                    const matchesMonth = monthFilter === 'all' ? true : tx.date.startsWith(monthFilter);
+                    return matchesSearch && matchesType && matchesMonth;
+                })
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyMsg.classList.remove('hidden');
+            } else {
+                emptyMsg.classList.add('hidden');
+                filtered.forEach(tx => {
+                    const isInc = tx.type === 'income';
+                    const rowBg = tx.verified ? 'bg-emerald-50/40' : 'bg-white';
+                    const safeDesc = sanitizeText(tx.description);
+                    const safeCat = sanitizeText(tx.category);
+                    const safeId = sanitizeText(tx.id);
+                    tbody.innerHTML += `
+                        <tr class="${rowBg} hover:bg-slate-50 transition">
+                            <td class="py-4 px-4 text-center">
+                                <input type="checkbox" class="custom-checkbox" ${tx.verified ? 'checked' : ''} 
+                                    onchange="toggleVerified('${safeId}')" aria-label="Marcar recibo verificado">
+                            </td>
+                            <td class="py-4 px-4 font-bold text-slate-700 whitespace-nowrap">${formatDateHuman(tx.date)}</td>
+                            <td class="py-4 px-4 font-extrabold text-slate-900">${safeDesc}</td>
+                            <td class="py-4 px-4">
+                                <span class="inline-block px-3 py-1 rounded-xl text-base font-bold bg-slate-100 text-slate-800 border border-slate-300">
+                                    ${safeCat}
+                                </span>
+                            </td>
+                            <td class="py-4 px-4 text-right font-extrabold text-xl whitespace-nowrap ${isInc ? 'text-emerald-700' : 'text-red-700'}">
+                                ${isInc ? '+' : '-'}${formatMoney(tx.amount)}
+                            </td>
+                            <td class="py-4 px-4 text-center">
+                                <button onclick="deleteTransaction('${safeId}')" class="p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition" title="Borrar apunte">
+                                    <i data-lucide="trash-2" class="w-6 h-6"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 9. EXPORTACIÓN CSV Y RESPALDO JSON
+        // ==========================================
+        function exportToCSV() {
+            if (transactions.length === 0) {
+                showToast("No hay datos para descargar todavía.", true);
+                return;
+            }
+
+            let csvContent = "\uFEFF";
+            csvContent += "Fecha,Tipo,Categoria,Descripcion,Monto (" + currentCurrency + "),Recibo Verificado\n";
+
+            const sorted = [...transactions].sort((a, b) => b.date.localeCompare(a.date));
+            sorted.forEach(tx => {
+                const tipo = tx.type === 'income' ? 'Entrada (Ingreso)' : 'Salida (Gasto)';
+                const descClean = `"${tx.description.replace(/"/g, '""')}"`;
+                const monto = tx.type === 'income' ? tx.amount : -tx.amount;
+                const verificado = tx.verified ? 'SI' : 'PENDIENTE';
+                csvContent += `${tx.date},${tipo},${tx.category},${descClean},${monto},${verificado}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const dateStamp = new Date().toISOString().split('T')[0];
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Cuentas_Claras_${dateStamp}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("Archivo Excel (CSV) descargado");
+        }
+
+        function exportEncryptedJSON() {
+            const payload = {
+                app: 'CuentasClaras',
+                version: '1.3',
+                exportedAt: new Date().toISOString(),
+                currency: currentCurrency,
+                transactions: transactions.filter(isValidTransaction),
+                loans: loans.filter(isValidLoan)
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const dateStamp = new Date().toISOString().split('T')[0];
+            link.href = url;
+            link.download = `Respaldo_Cuentas_Claras_${dateStamp}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Respaldo JSON descargado');
+        }
+
+        function importJSONBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || parsed.app !== 'CuentasClaras' || !Array.isArray(parsed.transactions)) {
+                        showToast('El archivo seleccionado no es un respaldo válido.', true);
+                        return;
+                    }
+                    const validItems = parsed.transactions.filter(isValidTransaction).map(tx => ({
+                        ...tx,
+                        description: sanitizeText(tx.description),
+                        category: ALLOWED_CATEGORIES.includes(tx.category) ? tx.category : 'Otros',
+                        verified: Boolean(tx.verified)
+                    }));
+
+                    transactions = validItems;
+                    saveTransactions();
+                    if (Array.isArray(parsed.loans)) {
+                        loans = parsed.loans.filter(isValidLoan).map(l => ({
+                            ...l,
+                            person: sanitizeText(l.person),
+                            note: sanitizeText(l.note || ''),
+                            settled: Boolean(l.settled)
+                        }));
+                        saveLoans();
+                    }
+                    refreshAllViews();
+                    closeSecurityModal();
+                    showToast(`Respaldo restaurado (${validItems.length} movimientos)`);
+                } catch (err) {
+                    showToast('Error al leer el archivo de respaldo.', true);
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // ==========================================
+        // 10. INICIALIZACIÓN
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            populateGlobalCurrencies('');
+            updateCurrencyUI();
+            updateTTSButtonUI();
+            updateLockButtonsVisibility();
+            loadTransactions();
+            loadLoans();
+            refreshAllViews();
+
+            if (hasPinConfigured()) {
+                openPinScreen('unlock');
+            }
+        });
+    </script>
+</body>
+</html>
