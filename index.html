@@ -69,7 +69,7 @@
         ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 6px; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row pb-28 md:pb-12 lg:pb-0">
+<body class="min-h-screen flex flex-col lg:flex-row pb-12">
 
     <!-- ==========================================
          0. PANTALLA DE BLOQUEO POR PIN (SEGURIDAD)
@@ -218,20 +218,20 @@
                 </div>
             </div>
 
-            <!-- Pestañas superiores para Tableta (768px - 1023px) -->
-            <div class="hidden md:grid lg:hidden grid-cols-2 gap-3 bg-slate-200 p-2 rounded-2xl">
-                <button id="tab-btn-summary" onclick="switchTab('summary')" class="min-h-[56px] py-3 px-4 rounded-xl text-xl font-bold bg-blue-700 text-white shadow flex items-center justify-center gap-2 transition">
+            <!-- Pestañas superiores para Móvil y Tableta (< 1024px) -->
+            <div class="grid lg:hidden grid-cols-2 gap-3 bg-slate-200 p-2 rounded-2xl">
+                <button id="tab-btn-summary" onclick="switchTab('summary')" class="min-h-[56px] py-3 px-4 rounded-xl text-lg sm:text-xl font-bold bg-blue-700 text-white shadow flex items-center justify-center gap-2 transition">
                     <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
                     <span>Resumen y Préstamos</span>
                 </button>
-                <button id="tab-btn-table" onclick="switchTab('table')" class="min-h-[56px] py-3 px-4 rounded-xl text-xl font-bold text-slate-700 hover:bg-white/60 flex items-center justify-center gap-2 transition">
+                <button id="tab-btn-table" onclick="switchTab('table')" class="min-h-[56px] py-3 px-4 rounded-xl text-lg sm:text-xl font-bold text-slate-700 hover:bg-white/60 flex items-center justify-center gap-2 transition">
                     <i data-lucide="table-2" class="w-6 h-6"></i>
-                    <span>Tabla Control Cruzado</span>
+                    <span>Tabla y Gráfico</span>
                 </button>
             </div>
 
-            <!-- BARRA DE ACCIÓN RÁPIDA SIEMPRE VISIBLE (STICKY EN TODAS LAS VISTAS Y DISPOSITIVOS) -->
-            <div class="sticky top-[74px] sm:top-[80px] lg:top-4 z-20 bg-slate-900/95 backdrop-blur-md text-white rounded-3xl p-3.5 sm:p-4 shadow-2xl border-2 border-slate-700">
+            <!-- BARRA DE ACCIÓN PRINCIPAL (ESTÁTICA, SIN BOTONES FLOTANTES) -->
+            <div class="bg-slate-900 text-white rounded-3xl p-3.5 sm:p-4 shadow-xl border-2 border-slate-700">
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center">
                     <button id="voice-btn" onclick="startVoiceRecognition()" class="sm:col-span-6 min-h-[64px] py-3.5 px-5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-xl shadow-lg border-2 border-red-400/50 flex items-center justify-center gap-3 transition transform active:scale-95">
                         <div class="bg-white/20 p-2 rounded-full shrink-0">
@@ -337,7 +337,7 @@
                 <!-- ==========================================
                      4. SECCIÓN TABLA CONTROL CRUZADO (PC)
                      ========================================== -->
-                <section id="view-table" class="hidden md:hidden xl:block xl:col-span-7 space-y-6">
+                <section id="view-table" class="hidden lg:block xl:col-span-7 space-y-6">
                     <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border-2 border-slate-200">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                             <div>
@@ -377,6 +377,21 @@
                                 </thead>
                                 <tbody id="table-body" class="divide-y-2 divide-slate-100 text-base sm:text-lg"></tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <!-- GRÁFICO LINEAL DE GASTOS MENSUALES -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border-2 border-slate-200 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                                    <i data-lucide="trending-up" class="w-7 h-7 text-red-600"></i>
+                                    <span>Gastos Mensuales</span>
+                                </h2>
+                                <p class="text-base sm:text-lg text-slate-600">Evolución de tus salidas de dinero mes por mes.</p>
+                            </div>
+                        </div>
+                        <div id="monthly-chart-container" class="w-full overflow-x-auto pt-2">
                         </div>
                     </div>
                 </section>
@@ -571,38 +586,6 @@
             </button>
         </div>
     </div>
-
-    <!-- ==========================================
-         8. BARRA INFERIOR FIJA PARA MÓVILES (<768px)
-         ========================================== -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-200 shadow-2xl z-30 px-2.5 pt-2 pb-2 bottom-nav-safe">
-        <div class="grid grid-cols-5 gap-1.5 items-center">
-            <button id="mob-nav-summary" onclick="switchTab('summary')" class="min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-blue-700 text-white font-extrabold text-xs shadow">
-                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-                <span>Resumen</span>
-            </button>
-
-            <button onclick="openManualModal('income')" class="min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-emerald-600 active:bg-emerald-700 text-white font-extrabold text-xs shadow">
-                <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                <span>Entrada</span>
-            </button>
-            
-            <button onclick="startVoiceRecognition()" class="min-h-[66px] -mt-3 rounded-2xl flex flex-col items-center justify-center gap-1 bg-red-600 active:bg-red-700 text-white font-extrabold text-xs shadow-xl border-2 border-white">
-                <i data-lucide="mic" class="w-7 h-7"></i>
-                <span>Dictar</span>
-            </button>
-
-            <button onclick="openManualModal('expense')" class="min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-slate-800 active:bg-slate-900 text-white font-extrabold text-xs shadow">
-                <i data-lucide="minus-circle" class="w-5 h-5 text-red-400"></i>
-                <span>Salida</span>
-            </button>
-
-            <button id="mob-nav-table" onclick="switchTab('table')" class="min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-800 font-extrabold text-xs">
-                <i data-lucide="table-2" class="w-5 h-5"></i>
-                <span>Tabla</span>
-            </button>
-        </div>
-    </nav>
 
     <!-- ==========================================
          9. LÓGICA DE APLICACIÓN, PAÍSES, PRÉSTAMOS Y SEGURIDAD
@@ -1068,24 +1051,17 @@
             const tableEl = document.getElementById('view-table');
             const tabSummary = document.getElementById('tab-btn-summary');
             const tabTable = document.getElementById('tab-btn-table');
-            const mobSummary = document.getElementById('mob-nav-summary');
-            const mobTable = document.getElementById('mob-nav-table');
 
             if (tab === 'summary') {
                 summaryEl.classList.remove('hidden');
                 tableEl.classList.add('hidden');
-                if (tabSummary) tabSummary.className = 'min-h-[56px] py-3 px-4 rounded-xl text-xl font-bold bg-blue-700 text-white shadow flex items-center justify-center gap-2 transition';
-                if (tabTable) tabTable.className = 'min-h-[56px] py-3 px-4 rounded-xl text-xl font-bold text-slate-700 hover:bg-white/60 flex items-center justify-center gap-2 transition';
-                mobSummary.className = 'min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-blue-700 text-white font-extrabold text-xs shadow';
-                mobTable.className = 'min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-800 font-extrabold text-xs';
+                if (tabSummary) tabSummary.className = 'min-h-[56px] py-3 px-4 rounded-xl text-lg sm:text-xl font-bold bg-blue-700 text-white shadow flex items-center justify-center gap-2 transition';
+                if (tabTable) tabTable.className = 'min-h-[56px] py-3 px-4 rounded-xl text-lg sm:text-xl font-bold text-slate-700 hover:bg-white/60 flex items-center justify-center gap-2 transition';
             } else {
                 summaryEl.classList.add('hidden');
                 tableEl.classList.remove('hidden');
-                tableEl.classList.remove('md:hidden');
-                if (tabTable) tabTable.className = 'min-h-[56px] py-3 px-4 rounded-xl text-xl font-bold bg-blue-700 text-white shadow flex items-center justify-center gap-2 transition';
-                if (tabSummary) tabSummary.className = 'min-h-[56px] py-3 px-4 rounded-xl text-xl font-bold text-slate-700 hover:bg-white/60 flex items-center justify-center gap-2 transition';
-                mobTable.className = 'min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-blue-700 text-white font-extrabold text-xs shadow';
-                mobSummary.className = 'min-h-[58px] rounded-2xl flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-800 font-extrabold text-xs';
+                if (tabTable) tabTable.className = 'min-h-[56px] py-3 px-4 rounded-xl text-lg sm:text-xl font-bold bg-blue-700 text-white shadow flex items-center justify-center gap-2 transition';
+                if (tabSummary) tabSummary.className = 'min-h-[56px] py-3 px-4 rounded-xl text-lg sm:text-xl font-bold text-slate-700 hover:bg-white/60 flex items-center justify-center gap-2 transition';
             }
         }
 
@@ -1431,18 +1407,32 @@
             } else {
                 loans.forEach(loan => {
                     const card = document.createElement('div');
-                    card.className = `p-4 rounded-2xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${loan.settled ? 'bg-slate-100 border-slate-200 opacity-65' : 'bg-white border-slate-300'}`;
+                    const activeColorClass = loan.type === 'lent'
+                        ? 'bg-blue-50/90 border-blue-300'
+                        : 'bg-amber-50/90 border-amber-300';
+                    card.className = `p-4 rounded-2xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${loan.settled ? 'bg-slate-100 border-slate-200 opacity-65' : activeColorClass}`;
 
                     const left = document.createElement('div');
+                    const headerRow = document.createElement('div');
+                    headerRow.className = 'flex flex-wrap items-center gap-2 mb-1';
+
                     const badge = document.createElement('span');
-                    badge.className = `inline-block text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-lg mb-1 ${loan.type === 'lent' ? 'bg-blue-100 text-blue-900' : 'bg-amber-100 text-amber-900'}`;
+                    badge.className = `inline-block text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-lg ${loan.type === 'lent' ? 'bg-blue-200 text-blue-950' : 'bg-amber-200 text-amber-950'}`;
                     badge.textContent = loan.type === 'lent' ? 'Me debe' : 'Le debo';
+
+                    const dateBadge = document.createElement('span');
+                    dateBadge.className = 'inline-flex items-center gap-1 text-xs font-bold bg-white/80 text-slate-700 px-2.5 py-0.5 rounded-lg border border-slate-200';
+                    const entryDate = loan.date || new Date().toISOString().split('T')[0];
+                    dateBadge.innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500"></i> ${entryDate}`;
+
+                    headerRow.appendChild(badge);
+                    headerRow.appendChild(dateBadge);
 
                     const title = document.createElement('div');
                     title.className = `text-xl font-extrabold text-slate-900 ${loan.settled ? 'line-through' : ''}`;
                     title.textContent = `${loan.person} — ${formatMoney(loan.amount)}`;
 
-                    left.appendChild(badge);
+                    left.appendChild(headerRow);
                     left.appendChild(title);
                     if (loan.note) {
                         const sub = document.createElement('div');
@@ -1588,7 +1578,99 @@
                 });
             }
 
+            renderMonthlyExpensesChart();
             lucide.createIcons();
+        }
+
+        // ==========================================
+        // GRÁFICO LINEAL DE GASTOS MENSUALES (SVG)
+        // ==========================================
+        function renderMonthlyExpensesChart() {
+            const container = document.getElementById('monthly-chart-container');
+            if (!container) return;
+
+            const expenses = transactions.filter(t => t.type === 'expense');
+            if (expenses.length === 0) {
+                container.innerHTML = '<p class="text-xl text-slate-500 text-center py-8">Aún no hay gastos registrados para mostrar en el gráfico.</p>';
+                return;
+            }
+
+            const monthlyMap = {};
+            expenses.forEach(tx => {
+                const ym = (tx.date || '').slice(0, 7);
+                if (/^\d{4}-\d{2}$/.test(ym)) {
+                    monthlyMap[ym] = (monthlyMap[ym] || 0) + Number(tx.amount);
+                }
+            });
+
+            const sortedKeys = Object.keys(monthlyMap).sort();
+            if (sortedKeys.length === 0) {
+                container.innerHTML = '<p class="text-xl text-slate-500 text-center py-8">No hay fechas válidas para graficar.</p>';
+                return;
+            }
+
+            const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const dataPoints = sortedKeys.map(ym => {
+                const [year, month] = ym.split('-');
+                const mIdx = Math.max(0, Math.min(11, parseInt(month, 10) - 1));
+                return {
+                    key: ym,
+                    label: `${monthNames[mIdx]} ${year.slice(2)}`,
+                    value: monthlyMap[ym]
+                };
+            });
+
+            const maxVal = Math.max(...dataPoints.map(d => d.value), 1);
+            const width = Math.max(560, dataPoints.length * 110);
+            const height = 270;
+            const padLeft = 24;
+            const padRight = 24;
+            const padTop = 44;
+            const padBottom = 48;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const coords = dataPoints.map((d, i) => {
+                const x = dataPoints.length === 1
+                    ? padLeft + plotW / 2
+                    : padLeft + (i / (dataPoints.length - 1)) * plotW;
+                const y = padTop + plotH - (d.value / maxVal) * plotH;
+                return { ...d, x, y };
+            });
+
+            const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+            const areaPath = coords.length > 1
+                ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`
+                : '';
+
+            let gridLines = '';
+            for (let i = 0; i <= 3; i++) {
+                const gy = padTop + (plotH / 3) * i;
+                gridLines += `<line x1="${padLeft}" y1="${gy}" x2="${width - padRight}" y2="${gy}" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="6,6" />`;
+            }
+
+            const pointsMarkup = coords.map(c => `
+                <g>
+                    <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="8" fill="#dc2626" stroke="#ffffff" stroke-width="3" />
+                    <text x="${c.x.toFixed(1)}" y="${(c.y - 16).toFixed(1)}" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">${formatMoney(c.value)}</text>
+                    <text x="${c.x.toFixed(1)}" y="${(height - 14).toFixed(1)}" text-anchor="middle" fill="#475569" font-size="15" font-weight="700">${c.label}</text>
+                </g>
+            `).join('');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[480px] h-auto select-none">
+                    <defs>
+                        <linearGradient id="expenseAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#dc2626" stop-opacity="0.22" />
+                            <stop offset="100%" stop-color="#dc2626" stop-opacity="0.01" />
+                        </linearGradient>
+                    </defs>
+                    ${gridLines}
+                    ${areaPath ? `<path d="${areaPath}" fill="url(#expenseAreaGrad)" />` : ''}
+                    ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+                    ${pointsMarkup}
+                </svg>
+            `;
         }
 
         // ==========================================
